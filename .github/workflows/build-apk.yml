@@ -34,6 +34,8 @@ jobs:
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "9.3.1"
 
       - name: Prepare debug keystore
         env:
@@ -55,13 +57,21 @@ jobs:
               -dname "CN=Android Debug,O=Android,C=US"
           fi
 
-      - name: Run unit tests
+      - name: Select Gradle command
+        id: gradle_cmd
         run: |
-          chmod +x gradlew
-          ./gradlew :app:testDebugUnitTest --no-daemon
+          if [ -f ./gradlew ]; then
+            chmod +x ./gradlew
+            echo "cmd=./gradlew" >> "$GITHUB_OUTPUT"
+          else
+            echo "cmd=gradle" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Run unit tests
+        run: ${{ steps.gradle_cmd.outputs.cmd }} :app:testDebugUnitTest --no-daemon
 
       - name: Build Debug APK
-        run: ./gradlew :app:assembleDebug --no-daemon
+        run: ${{ steps.gradle_cmd.outputs.cmd }} :app:assembleDebug --no-daemon
 
       - name: Upload Debug APK artifact
         uses: actions/upload-artifact@v4
@@ -91,7 +101,7 @@ jobs:
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           echo "$RELEASE_KEYSTORE_BASE64" | base64 -d > my-upload-key.jks
-          KEYSTORE_PATH="$PWD/my-upload-key.jks" ./gradlew :app:assembleRelease --no-daemon
+          KEYSTORE_PATH="$PWD/my-upload-key.jks" ${{ steps.gradle_cmd.outputs.cmd }} :app:assembleRelease --no-daemon
           rm -f my-upload-key.jks
 
       - name: Upload Release APK artifact
