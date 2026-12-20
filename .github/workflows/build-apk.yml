@@ -115,6 +115,10 @@ jobs:
               f.write(f'<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <string name="recaptcha_site_key" translatable="false">{key}</string>\n</resources>\n')
           EOF
             echo "Created $CONFIG_FILE from RECAPTCHA_SITE_KEY secret."
+          elif [ -f "$CONFIG_FILE" ]; then
+            echo "Found $CONFIG_FILE for App Check reCAPTCHA verification."
+          else
+            echo "::warning::$CONFIG_FILE is missing. Standalone GitHub debug APKs will fall back to DebugAppCheckProviderFactory unless RECAPTCHA_SITE_KEY secret is set."
           fi
 
       - name: Select Gradle command
