@@ -170,7 +170,7 @@ fun ChatScreen(
         drawerState = drawerState,
         drawerContent = {
             ChatDrawerContent(
-                conversations = conversations.take(15),
+                conversations = conversations.take(12),
                 activeConversationId = uiState.activeConversationId,
                 onNewChat = {
                     onNewChat()

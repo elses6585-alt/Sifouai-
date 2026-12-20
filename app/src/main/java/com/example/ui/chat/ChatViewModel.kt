@@ -282,6 +282,7 @@ class ChatViewModel(
         val buffer = StringBuilder()
         var resolvedModelId = model.modelId
         var finalized = false
+        var lastEmitAtMs = 0L
 
         try {
             streamChatReply(
@@ -294,12 +295,16 @@ class ChatViewModel(
                     is StreamChunk.Delta -> {
                         buffer.append(chunk.text)
                         resolvedModelId = chunk.modelId
-                        placeholder = placeholder.copy(
-                            content = buffer.toString(),
-                            status = MessageStatus.STREAMING,
-                            modelId = resolvedModelId,
-                        )
-                        _uiState.update { it.copy(streamingMessage = placeholder) }
+                        val now = android.os.SystemClock.uptimeMillis()
+                        if (now - lastEmitAtMs >= 60L || lastEmitAtMs == 0L) {
+                            lastEmitAtMs = now
+                            placeholder = placeholder.copy(
+                                content = buffer.toString(),
+                                status = MessageStatus.STREAMING,
+                                modelId = resolvedModelId,
+                            )
+                            _uiState.update { it.copy(streamingMessage = placeholder) }
+                        }
                     }
                     is StreamChunk.Completed -> {
                         resolvedModelId = chunk.modelId

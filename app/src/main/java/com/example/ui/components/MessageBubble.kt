@@ -109,23 +109,14 @@ private fun UserMessageBubble(
                         bottomEnd = 6.dp,
                     )
                 )
-                .background(
-                    Brush.linearGradient(
-                        colors = listOf(
-                            sifoColors.userBubbleStart,
-                            sifoColors.userBubbleEnd,
-                        )
-                    )
-                )
+                .background(sifoColors.userBubbleStart)
                 .padding(horizontal = 16.dp, vertical = 12.dp),
         ) {
-            SelectionContainer {
-                Text(
-                    text = message.content,
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = sifoColors.onUserBubble,
-                )
-            }
+            Text(
+                text = message.content,
+                style = MaterialTheme.typography.bodyLarge,
+                color = sifoColors.onUserBubble,
+            )
         }
     }
 }
@@ -225,12 +216,10 @@ private fun AssistantMessageBubble(
                         ThinkingDotsRow()
                     }
                     message.content.isNotBlank() -> {
-                        SelectionContainer {
-                            MarkdownText(
-                                markdown = message.content,
-                                isStreaming = message.status == MessageStatus.STREAMING,
-                            )
-                        }
+                        MarkdownText(
+                            markdown = message.content,
+                            isStreaming = message.status == MessageStatus.STREAMING,
+                        )
                     }
                 }
 
@@ -258,20 +247,14 @@ private fun AssistantMessageBubble(
                         },
                         modifier = Modifier.testTag("copy_message_button"),
                     ) {
-                        AnimatedContent(
-                            targetState = copied,
-                            transitionSpec = { fadeIn() togetherWith fadeOut() },
-                            label = "copy_msg_icon",
-                        ) { isCopied ->
-                            Icon(
-                                imageVector = if (isCopied) Icons.Rounded.Check else Icons.Rounded.ContentCopy,
-                                contentDescription = stringResource(
-                                    if (isCopied) R.string.action_copied else R.string.action_copy
-                                ),
-                                tint = if (isCopied) sifoColors.successAccent else MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.size(18.dp),
-                            )
-                        }
+                        Icon(
+                            imageVector = if (copied) Icons.Rounded.Check else Icons.Rounded.ContentCopy,
+                            contentDescription = stringResource(
+                                if (copied) R.string.action_copied else R.string.action_copy
+                            ),
+                            tint = if (copied) sifoColors.successAccent else MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(18.dp),
+                        )
                     }
                 }
                 if (canRegenerate) {

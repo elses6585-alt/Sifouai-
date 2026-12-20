@@ -64,6 +64,9 @@ jobs:
           if [ ! -f app/google-services.json ] && [ -n "$GOOGLE_SERVICES_JSON" ]; then
             echo "$GOOGLE_SERVICES_JSON" > app/google-services.json
           fi
+          if [ ! -f app/google-services.json ]; then
+            echo "::warning::app/google-services.json is missing. Add it to the repo or set the GOOGLE_SERVICES_JSON GitHub secret to enable Gemini replies."
+          fi
 
       - name: Select Gradle command
         id: gradle_cmd

@@ -36,7 +36,7 @@ import java.net.UnknownHostException
 private const val TAG = "GeminiAiDataSource"
 private const val PRIMARY_TIMEOUT_MS = 25_000L
 private const val FALLBACK_TIMEOUT_MS = 35_000L
-private const val MAX_HISTORY_TURNS = 20
+private const val MAX_HISTORY_TURNS = 12
 
 private const val BASE_SYSTEM_PROMPT =
     "You are sifo AI, a helpful, concise, and intelligent AI assistant. " +

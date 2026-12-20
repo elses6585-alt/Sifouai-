@@ -383,39 +383,31 @@ private fun CodeBlockCard(
                         },
                         modifier = Modifier.testTag("copy_code_button"),
                     ) {
-                        AnimatedContent(
-                            targetState = copied,
-                            transitionSpec = { fadeIn() togetherWith fadeOut() },
-                            label = "copy_code_icon",
-                        ) { isCopied ->
-                            Icon(
-                                imageVector = if (isCopied) Icons.Rounded.Check else Icons.Rounded.ContentCopy,
-                                contentDescription = stringResource(
-                                    if (isCopied) R.string.action_copied else R.string.action_copy_code
-                                ),
-                                tint = if (isCopied) SuccessMint else Color(0xFFB6A9D4),
-                                modifier = Modifier.size(18.dp),
-                            )
-                        }
-                    }
-                }
-                SelectionContainer {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .horizontalScroll(rememberScrollState())
-                            .padding(14.dp),
-                    ) {
-                        Text(
-                            text = highlighted,
-                            style = MaterialTheme.typography.bodyMedium.copy(
-                                fontFamily = JetBrainsMonoFamily,
-                                fontSize = 13.sp,
-                                lineHeight = 20.sp,
+                        Icon(
+                            imageVector = if (copied) Icons.Rounded.Check else Icons.Rounded.ContentCopy,
+                            contentDescription = stringResource(
+                                if (copied) R.string.action_copied else R.string.action_copy_code
                             ),
-                            color = CodeText,
+                            tint = if (copied) SuccessMint else Color(0xFFB6A9D4),
+                            modifier = Modifier.size(18.dp),
                         )
                     }
+                }
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState())
+                        .padding(14.dp),
+                ) {
+                    Text(
+                        text = highlighted,
+                        style = MaterialTheme.typography.bodyMedium.copy(
+                            fontFamily = JetBrainsMonoFamily,
+                            fontSize = 13.sp,
+                            lineHeight = 20.sp,
+                        ),
+                        color = CodeText,
+                    )
                 }
             }
         }
@@ -534,7 +526,7 @@ private val TOKEN_REGEX = Regex(
     "(//[^\\n]*|#[^\\n]*|\"(?:\\\\.|[^\"\\\\])*\"|'(?:\\\\.|[^'\\\\])*'|\\b\\d+(?:\\.\\d+)?\\b|\\b[A-Za-z_][A-Za-z0-9_]*\\b)"
 )
 
-private const val MAX_HIGHLIGHT_CHARS = 12_000
+private const val MAX_HIGHLIGHT_CHARS = 6_000
 
 private fun highlightCode(code: String): AnnotatedString {
     if (code.length > MAX_HIGHLIGHT_CHARS) {
