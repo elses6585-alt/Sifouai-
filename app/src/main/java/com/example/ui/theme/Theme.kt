@@ -122,26 +122,31 @@ fun SifoAITheme(
     }
 
     val colorScheme = if (isDark) SifoDarkColorScheme else SifoLightColorScheme
-    val extendedColors = if (isDark) {
-        SifoExtendedColors(
-            userBubbleStart = Color(0xFF6D28D9),
-            userBubbleEnd = Color(0xFF9333EA),
-            onUserBubble = Color.White,
-            assistantSurface = DarkSurfaceLow,
-            composerBackground = DarkSurface,
-            ambientGlow = Color(0x389333EA),
-            successAccent = SuccessMint,
-        )
-    } else {
-        SifoExtendedColors(
-            userBubbleStart = Color(0xFF7C3AED),
-            userBubbleEnd = Color(0xFF9333EA),
-            onUserBubble = Color.White,
-            assistantSurface = LightSurfaceLowest,
-            composerBackground = LightSurfaceLowest,
-            ambientGlow = Color(0x227C3AED),
-            successAccent = Color(0xFF059669),
-        )
+    val typography = androidx.compose.runtime.remember(isArabic) {
+        buildSifoTypography(isArabic = isArabic)
+    }
+    val extendedColors = androidx.compose.runtime.remember(isDark) {
+        if (isDark) {
+            SifoExtendedColors(
+                userBubbleStart = Color(0xFF6D28D9),
+                userBubbleEnd = Color(0xFF9333EA),
+                onUserBubble = Color.White,
+                assistantSurface = DarkSurfaceLow,
+                composerBackground = DarkSurface,
+                ambientGlow = Color(0x389333EA),
+                successAccent = SuccessMint,
+            )
+        } else {
+            SifoExtendedColors(
+                userBubbleStart = Color(0xFF7C3AED),
+                userBubbleEnd = Color(0xFF9333EA),
+                onUserBubble = Color.White,
+                assistantSurface = LightSurfaceLowest,
+                composerBackground = LightSurfaceLowest,
+                ambientGlow = Color(0x227C3AED),
+                successAccent = Color(0xFF059669),
+            )
+        }
     }
 
     val view = LocalView.current
@@ -160,7 +165,7 @@ fun SifoAITheme(
     CompositionLocalProvider(LocalSifoColors provides extendedColors) {
         MaterialTheme(
             colorScheme = colorScheme,
-            typography = buildSifoTypography(isArabic = isArabic),
+            typography = typography,
             shapes = SifoShapes,
             content = content,
         )

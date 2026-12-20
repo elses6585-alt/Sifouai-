@@ -19,17 +19,23 @@ private const val RECAPTCHA_SITE_KEY_RES = "recaptcha_site_key"
 /**
  * Configures Firebase App Check before any UI rendering or Firebase AI Logic call.
  * Must be invoked from MainActivity.onCreate() with the launch Intent.
+ * Catches Throwable so missing google-services.json or Play Services quirks never crash launch.
  */
 fun configureAppCheck(context: Context, intent: Intent?) {
     try {
         if (FirebaseApp.getApps(context).isEmpty()) {
             FirebaseApp.initializeApp(context)
         }
+        val apps = FirebaseApp.getApps(context)
+        if (apps.isEmpty()) {
+            Log.w(TAG, "FirebaseApp could not be initialized; skipping App Check setup.")
+            return
+        }
 
         if (BuildConfig.DEBUG) {
             val debugToken = intent?.getStringExtra(DEBUG_TOKEN_EXTRA)
             if (!debugToken.isNullOrEmpty()) {
-                val persistenceKey = FirebaseApp.getInstance().persistenceKey
+                val persistenceKey = apps.first().persistenceKey
                 val prefs = context.getSharedPreferences(
                     "$DEBUG_STORE_PREFIX$persistenceKey",
                     Context.MODE_PRIVATE
@@ -67,7 +73,7 @@ fun configureAppCheck(context: Context, intent: Intent?) {
                 Log.e(TAG, "recaptcha_site_key string resource not found.")
             }
         }
-    } catch (e: Exception) {
-        Log.e(TAG, "Failed to initialize Firebase App Check", e)
+    } catch (t: Throwable) {
+        Log.e(TAG, "Failed to initialize Firebase App Check (${t.javaClass.simpleName})", t)
     }
 }

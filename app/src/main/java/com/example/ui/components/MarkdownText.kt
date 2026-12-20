@@ -534,26 +534,33 @@ private val TOKEN_REGEX = Regex(
     "(//[^\\n]*|#[^\\n]*|\"(?:\\\\.|[^\"\\\\])*\"|'(?:\\\\.|[^'\\\\])*'|\\b\\d+(?:\\.\\d+)?\\b|\\b[A-Za-z_][A-Za-z0-9_]*\\b)"
 )
 
-private fun highlightCode(code: String): AnnotatedString = buildAnnotatedString {
-    var lastIndex = 0
-    for (match in TOKEN_REGEX.findAll(code)) {
-        if (match.range.first > lastIndex) {
-            append(code.substring(lastIndex, match.range.first))
-        }
-        val token = match.value
-        val color = when {
-            token.startsWith("//") || token.startsWith("#") -> CodeComment
-            token.startsWith("\"") || token.startsWith("'") -> CodeString
-            token[0].isDigit() -> CodeNumber
-            token in CODE_KEYWORDS -> CodeKeyword
-            else -> CodeText
-        }
-        withStyle(SpanStyle(color = color)) {
-            append(token)
-        }
-        lastIndex = match.range.last + 1
+private const val MAX_HIGHLIGHT_CHARS = 12_000
+
+private fun highlightCode(code: String): AnnotatedString {
+    if (code.length > MAX_HIGHLIGHT_CHARS) {
+        return AnnotatedString(code)
     }
-    if (lastIndex < code.length) {
-        append(code.substring(lastIndex))
+    return buildAnnotatedString {
+        var lastIndex = 0
+        for (match in TOKEN_REGEX.findAll(code)) {
+            if (match.range.first > lastIndex) {
+                append(code.substring(lastIndex, match.range.first))
+            }
+            val token = match.value
+            val color = when {
+                token.startsWith("//") || token.startsWith("#") -> CodeComment
+                token.startsWith("\"") || token.startsWith("'") -> CodeString
+                token[0].isDigit() -> CodeNumber
+                token in CODE_KEYWORDS -> CodeKeyword
+                else -> CodeText
+            }
+            withStyle(SpanStyle(color = color)) {
+                append(token)
+            }
+            lastIndex = match.range.last + 1
+        }
+        if (lastIndex < code.length) {
+            append(code.substring(lastIndex))
+        }
     }
 }

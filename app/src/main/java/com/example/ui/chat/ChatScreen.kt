@@ -146,11 +146,23 @@ fun ChatScreen(
         }
     }
 
-    // Smooth auto-scroll during streaming and when a new message arrives
-    val streamingContentLength = uiState.streamingMessage?.content?.length ?: 0
-    LaunchedEffect(displayMessages.size, streamingContentLength) {
+    // Smooth, throttled auto-scroll so fast token streaming never causes UI jank
+    LaunchedEffect(displayMessages.size) {
         if (displayMessages.isNotEmpty() && !showScrollToBottom) {
             listState.scrollToItem(displayMessages.lastIndex)
+        }
+    }
+
+    val isStreamingActive = uiState.streamingMessage != null
+    LaunchedEffect(isStreamingActive) {
+        if (isStreamingActive) {
+            while (true) {
+                kotlinx.coroutines.delay(140)
+                val total = listState.layoutInfo.totalItemsCount
+                if (!showScrollToBottom && total > 0) {
+                    listState.scrollToItem(total - 1)
+                }
+            }
         }
     }
 
@@ -245,6 +257,7 @@ fun ChatScreen(
                             items(
                                 items = displayMessages,
                                 key = { it.id },
+                                contentType = { it.role.name },
                             ) { message ->
                                 MessageBubble(
                                     message = message,

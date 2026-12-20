@@ -23,6 +23,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.semantics.contentDescription
@@ -36,6 +37,7 @@ import com.example.ui.theme.VioletGlow
 
 /**
  * Custom vector emblem for sifo AI inspired by the app's faceted violet star prism.
+ * Only allocates an infinite animation while [isThinking] is true so idle screens incur zero frame churn.
  */
 @Composable
 fun SifoAvatar(
@@ -44,26 +46,6 @@ fun SifoAvatar(
     isThinking: Boolean = false,
     contentDescriptionText: String? = null,
 ) {
-    val transition = rememberInfiniteTransition(label = "sifo_avatar")
-    val pulse by transition.animateFloat(
-        initialValue = 0.9f,
-        targetValue = 1.08f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 900, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse,
-        ),
-        label = "pulse",
-    )
-    val rotation by transition.animateFloat(
-        initialValue = 0f,
-        targetValue = if (isThinking) 360f else 0f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 2800, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Restart,
-        ),
-        label = "rotation",
-    )
-
     val semanticsModifier = if (contentDescriptionText != null) {
         modifier.semantics { contentDescription = contentDescriptionText }
     } else {
@@ -86,39 +68,82 @@ fun SifoAvatar(
             ),
         contentAlignment = Alignment.Center,
     ) {
-        Canvas(modifier = Modifier.size(size * 0.7f)) {
-            val scale = if (isThinking) pulse else 1f
-            val cx = this.size.width / 2f
-            val cy = this.size.height / 2f
-            val outerR = (this.size.minDimension / 2f) * scale
-            val innerR = outerR * 0.34f
-
-            rotate(degrees = if (isThinking) rotation else 0f, pivot = Offset(cx, cy)) {
-                val starPath = Path().apply {
-                    moveTo(cx, cy - outerR)
-                    quadraticTo(cx + innerR * 0.4f, cy - innerR * 0.4f, cx + outerR, cy)
-                    quadraticTo(cx + innerR * 0.4f, cy + innerR * 0.4f, cx, cy + outerR)
-                    quadraticTo(cx - innerR * 0.4f, cy + innerR * 0.4f, cx - outerR, cy)
-                    quadraticTo(cx - innerR * 0.4f, cy - innerR * 0.4f, cx, cy - outerR)
-                    close()
-                }
-                drawPath(
-                    path = starPath,
-                    brush = Brush.radialGradient(
-                        colors = listOf(Color.White, SoftLavender, VioletGlow),
-                        center = Offset(cx, cy),
-                        radius = outerR,
-                    )
-                )
-            }
-
-            if (isThinking) {
-                drawCircle(
-                    color = SoftLavender.copy(alpha = 0.45f),
-                    radius = outerR * 1.15f,
-                    style = Stroke(width = 1.5.dp.toPx(), cap = StrokeCap.Round),
-                )
-            }
+        if (isThinking) {
+            ThinkingStarCanvas(modifier = Modifier.size(size * 0.7f))
+        } else {
+            StaticStarCanvas(modifier = Modifier.size(size * 0.7f))
         }
+    }
+}
+
+@Composable
+private fun StaticStarCanvas(modifier: Modifier) {
+    Canvas(modifier = modifier) {
+        drawStarPrism(scale = 1f, rotationDegrees = 0f, drawRing = false)
+    }
+}
+
+@Composable
+private fun ThinkingStarCanvas(modifier: Modifier) {
+    val transition = rememberInfiniteTransition(label = "sifo_avatar_thinking")
+    val pulse by transition.animateFloat(
+        initialValue = 0.88f,
+        targetValue = 1.06f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 900, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse,
+        ),
+        label = "pulse",
+    )
+    val rotation by transition.animateFloat(
+        initialValue = 0f,
+        targetValue = 360f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 2600, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Restart,
+        ),
+        label = "rotation",
+    )
+
+    Canvas(modifier = modifier) {
+        drawStarPrism(scale = pulse, rotationDegrees = rotation, drawRing = true)
+    }
+}
+
+private fun DrawScope.drawStarPrism(
+    scale: Float,
+    rotationDegrees: Float,
+    drawRing: Boolean,
+) {
+    val cx = size.width / 2f
+    val cy = size.height / 2f
+    val outerR = (size.minDimension / 2f) * scale
+    val innerR = outerR * 0.34f
+
+    rotate(degrees = rotationDegrees, pivot = Offset(cx, cy)) {
+        val starPath = Path().apply {
+            moveTo(cx, cy - outerR)
+            quadraticTo(cx + innerR * 0.4f, cy - innerR * 0.4f, cx + outerR, cy)
+            quadraticTo(cx + innerR * 0.4f, cy + innerR * 0.4f, cx, cy + outerR)
+            quadraticTo(cx - innerR * 0.4f, cy + innerR * 0.4f, cx - outerR, cy)
+            quadraticTo(cx - innerR * 0.4f, cy - innerR * 0.4f, cx, cy - outerR)
+            close()
+        }
+        drawPath(
+            path = starPath,
+            brush = Brush.radialGradient(
+                colors = listOf(Color.White, SoftLavender, VioletGlow),
+                center = Offset(cx, cy),
+                radius = outerR,
+            )
+        )
+    }
+
+    if (drawRing) {
+        drawCircle(
+            color = SoftLavender.copy(alpha = 0.45f),
+            radius = outerR * 1.15f,
+            style = Stroke(width = 1.5.dp.toPx(), cap = StrokeCap.Round),
+        )
     }
 }

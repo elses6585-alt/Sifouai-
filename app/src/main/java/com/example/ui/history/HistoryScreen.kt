@@ -180,7 +180,7 @@ fun HistoryScreen(
                         verticalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
                         grouped.forEach { (labelRes, itemsList) ->
-                            item(key = "header_$labelRes") {
+                            item(key = "header_$labelRes", contentType = "header") {
                                 Text(
                                     text = stringResource(labelRes),
                                     style = MaterialTheme.typography.labelMedium.copy(
@@ -190,7 +190,11 @@ fun HistoryScreen(
                                     modifier = Modifier.padding(top = 8.dp, start = 4.dp),
                                 )
                             }
-                            items(itemsList, key = { it.id }) { conversation ->
+                            items(
+                                items = itemsList,
+                                key = { it.id },
+                                contentType = { "conversation" },
+                            ) { conversation ->
                                 HistoryConversationCard(
                                     conversation = conversation,
                                     onClick = { onOpenConversation(conversation.id) },
