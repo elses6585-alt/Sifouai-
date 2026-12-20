@@ -74,9 +74,13 @@ The signed APK will be output to `app/build/outputs/apk/release/app-release.apk`
 
 ### Automatic APK Build on GitHub Actions
 Push this repository to GitHub and open the **Actions** tab:
-1. The workflow `.github/workflows/build-apk.yml` runs unit tests and compiles the debug APK automatically on every push to `main`/`master` (or manually via **Run workflow**).
-2. Download **`sifo-AI-debug-apk`** from the workflow run's **Artifacts** section, unzip it, and install `app-debug.apk` on your Android device.
-3. Optional: add repository secrets `RELEASE_KEYSTORE_BASE64`, `STORE_PASSWORD`, and `KEY_PASSWORD` to also produce a signed **`sifo-AI-release-apk`** artifact.
+1. Add the repository secret **`GOOGLE_SERVICES_JSON`** (**Settings → Secrets and variables → Actions → New repository secret**) containing the full JSON contents of your `app/google-services.json` (for package `com.aistudio.sifoai.krvqmx`). The workflow validates the JSON and `package_name` automatically and stops instead of uploading an unconfigured APK.
+   - Optional: for release builds without `app/src/main/res/values/firebase_applet_config.xml`, add **`RECAPTCHA_SITE_KEY`**.
+   - Optional: to build a UI-only APK without Firebase via **Run workflow**, check `allow_missing_firebase`.
+2. The workflow `.github/workflows/build-apk.yml` runs unit tests and compiles the debug APK automatically on every push to `main`/`master` (or manually via **Run workflow**).
+3. Download **`sifo-AI-debug-apk`** from the workflow run's **Artifacts** section, unzip it, and install `app-debug.apk` on your Android device.
+   - If App Check enforcement is enabled on your Firebase project, inspect Logcat (`DebugAppCheckProvider`) on the debug build and register the printed debug token under **Firebase Console → App Check → Apps → Manage debug tokens**.
+4. Optional: add repository secrets `RELEASE_KEYSTORE_BASE64`, `STORE_PASSWORD`, and `KEY_PASSWORD` to also produce a signed **`sifo-AI-release-apk`** artifact.
 
 ### Note on Dependency Injection & SDK Version
 - This project uses a lightweight constructor-injection container (`di/AppContainer.kt`) instead of Hilt to stay cleanly aligned with the project's Gradle/AGP 9.1.1 + Kotlin 2.4.21 version catalog.

@@ -6,6 +6,12 @@ on:
   pull_request:
     branches: [ main, master ]
   workflow_dispatch:
+    inputs:
+      allow_missing_firebase:
+        description: "Build UI-only APK even if google-services.json is missing"
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -57,15 +63,58 @@ jobs:
               -dname "CN=Android Debug,O=Android,C=US"
           fi
 
-      - name: Prepare google-services.json (optional secret)
+      - name: Prepare and validate google-services.json
         env:
           GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+          ALLOW_MISSING: ${{ github.event.inputs.allow_missing_firebase || 'false' }}
         run: |
           if [ ! -f app/google-services.json ] && [ -n "$GOOGLE_SERVICES_JSON" ]; then
-            echo "$GOOGLE_SERVICES_JSON" > app/google-services.json
+            printf '%s\n' "$GOOGLE_SERVICES_JSON" > app/google-services.json
           fi
+
           if [ ! -f app/google-services.json ]; then
-            echo "::warning::app/google-services.json is missing. Add it to the repo or set the GOOGLE_SERVICES_JSON GitHub secret to enable Gemini replies."
+            if [ "$ALLOW_MISSING" = "true" ]; then
+              echo "::warning::app/google-services.json is missing; building UI-only APK because allow_missing_firebase=true."
+            else
+              echo "::error::app/google-services.json is missing! Add it to app/google-services.json or set the GOOGLE_SERVICES_JSON repository secret in Settings -> Secrets and variables -> Actions, then re-run this workflow."
+              exit 1
+            fi
+          else
+            python3 - <<'EOF'
+          import json, sys
+          expected = "com.aistudio.sifoai.krvqmx"
+          try:
+              with open("app/google-services.json", "r", encoding="utf-8") as f:
+                  data = json.load(f)
+          except Exception as e:
+              print(f"::error::app/google-services.json is not valid JSON: {e}")
+              sys.exit(1)
+          packages = [
+              c.get("client_info", {}).get("android_client_info", {}).get("package_name")
+              for c in data.get("client", [])
+          ]
+          if expected not in packages:
+              print(f"::error::google-services.json package_name mismatch. Expected '{expected}', found: {packages}")
+              sys.exit(1)
+          print(f"Verified app/google-services.json for project '{data.get('project_info', {}).get('project_id')}' and package '{expected}'.")
+          EOF
+          fi
+
+      - name: Prepare optional App Check reCAPTCHA site key
+        env:
+          RECAPTCHA_SITE_KEY: ${{ secrets.RECAPTCHA_SITE_KEY }}
+        run: |
+          CONFIG_FILE="app/src/main/res/values/firebase_applet_config.xml"
+          if [ ! -f "$CONFIG_FILE" ] && [ -n "$RECAPTCHA_SITE_KEY" ]; then
+            mkdir -p "$(dirname "$CONFIG_FILE")"
+            python3 - "$RECAPTCHA_SITE_KEY" "$CONFIG_FILE" <<'EOF'
+          import sys, xml.sax.saxutils as saxutils
+          key = saxutils.escape(sys.argv[1].strip())
+          path = sys.argv[2]
+          with open(path, "w", encoding="utf-8") as f:
+              f.write(f'<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <string name="recaptcha_site_key" translatable="false">{key}</string>\n</resources>\n')
+          EOF
+            echo "Created $CONFIG_FILE from RECAPTCHA_SITE_KEY secret."
           fi
 
       - name: Select Gradle command
