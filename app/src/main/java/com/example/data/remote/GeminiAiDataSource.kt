@@ -11,6 +11,7 @@ import com.example.domain.model.MessageRole
 import com.example.domain.model.MessageStatus
 import com.example.domain.model.StreamChunk
 import com.google.firebase.Firebase
+import com.google.firebase.FirebaseApp
 import com.google.firebase.ai.GenerativeModel
 import com.google.firebase.ai.ai
 import com.google.firebase.ai.type.Content
@@ -35,7 +36,7 @@ import java.net.UnknownHostException
 private const val TAG = "GeminiAiDataSource"
 private const val PRIMARY_TIMEOUT_MS = 25_000L
 private const val FALLBACK_TIMEOUT_MS = 35_000L
-private const val MAX_HISTORY_TURNS = 24
+private const val MAX_HISTORY_TURNS = 20
 
 private const val BASE_SYSTEM_PROMPT =
     "You are sifo AI, a helpful, concise, and intelligent AI assistant. " +
@@ -59,16 +60,21 @@ private val TRANSIENT_SERVER_ERROR_PHRASES = listOf(
 
 /**
  * Streams chat completions securely via Firebase AI Logic (no API key embedded in APK).
+ * Guards every Firebase access inside try/catch so missing google-services.json never crashes the app.
  * Private conversation text is never logged.
  */
 class GeminiAiDataSource(private val context: Context) {
 
-    // Lazily cached fallback model instance (without custom instructions)
-    private val defaultFallbackModel by lazy {
-        buildModel(
-            modelOption = AiModelOption.GEMINI_3_5_FLASH_LITE,
-            customInstructions = "",
-        )
+    private fun ensureFirebaseReady(): Boolean {
+        return try {
+            if (FirebaseApp.getApps(context).isEmpty()) {
+                FirebaseApp.initializeApp(context)
+            }
+            FirebaseApp.getApps(context).isNotEmpty()
+        } catch (t: Throwable) {
+            Log.w(TAG, "FirebaseApp unavailable (${t.javaClass.simpleName}).")
+            false
+        }
     }
 
     private fun buildModel(
@@ -110,19 +116,20 @@ class GeminiAiDataSource(private val context: Context) {
             return@flow
         }
 
-        val sdkHistory = toSdkHistory(history)
-        val primaryModel = buildModel(modelOption, customInstructions)
-        val canFallback = modelOption != AiModelOption.GEMINI_3_5_FLASH_LITE
-        val fallbackModel = when {
-            !canFallback -> null
-            customInstructions.isBlank() -> defaultFallbackModel
-            else -> buildModel(AiModelOption.GEMINI_3_5_FLASH_LITE, customInstructions)
+        if (!ensureFirebaseReady()) {
+            emit(
+                StreamChunk.Failed(
+                    errorType = ChatErrorType.FIREBASE_NOT_CONFIGURED,
+                    technicalDetail = "google-services.json is missing or FirebaseApp is not initialized.",
+                )
+            )
+            return@flow
         }
 
         var emittedAnyText = false
         var actualUsedModelId = modelOption.modelId
 
-        suspend fun runStream(model: GenerativeModel, activeModelId: String, timeoutMs: Long): String {
+        suspend fun runStream(model: GenerativeModel, activeModelId: String, timeoutMs: Long, sdkHistory: List<Content>): String {
             actualUsedModelId = activeModelId
             val accumulated = StringBuilder()
             withTimeout(timeoutMs) {
@@ -140,22 +147,28 @@ class GeminiAiDataSource(private val context: Context) {
         }
 
         try {
+            val sdkHistory = toSdkHistory(history)
+            val primaryModel = buildModel(modelOption, customInstructions)
+            val canFallback = modelOption != AiModelOption.GEMINI_3_5_FLASH_LITE
+
             val finalText = try {
-                runStream(primaryModel, modelOption.modelId, PRIMARY_TIMEOUT_MS)
+                runStream(primaryModel, modelOption.modelId, PRIMARY_TIMEOUT_MS, sdkHistory)
             } catch (e: TimeoutCancellationException) {
                 currentCoroutineContext().ensureActive()
-                if (!emittedAnyText && fallbackModel != null) {
+                if (!emittedAnyText && canFallback) {
                     Log.w(TAG, "Primary model (${modelOption.modelId}) timed out; failing over to flash-lite.")
-                    runStream(fallbackModel, AiModelOption.GEMINI_3_5_FLASH_LITE.modelId, FALLBACK_TIMEOUT_MS)
+                    val fallback = buildModel(AiModelOption.GEMINI_3_5_FLASH_LITE, customInstructions)
+                    runStream(fallback, AiModelOption.GEMINI_3_5_FLASH_LITE.modelId, FALLBACK_TIMEOUT_MS, sdkHistory)
                 } else {
                     throw e
                 }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                if (!emittedAnyText && fallbackModel != null && isTransientAiFailure(e)) {
+                if (!emittedAnyText && canFallback && isTransientAiFailure(e)) {
                     Log.w(TAG, "Primary model (${modelOption.modelId}) hit transient error (${e.javaClass.simpleName}); failing over.")
-                    runStream(fallbackModel, AiModelOption.GEMINI_3_5_FLASH_LITE.modelId, FALLBACK_TIMEOUT_MS)
+                    val fallback = buildModel(AiModelOption.GEMINI_3_5_FLASH_LITE, customInstructions)
+                    runStream(fallback, AiModelOption.GEMINI_3_5_FLASH_LITE.modelId, FALLBACK_TIMEOUT_MS, sdkHistory)
                 } else {
                     throw e
                 }
@@ -171,10 +184,10 @@ class GeminiAiDataSource(private val context: Context) {
             emit(StreamChunk.Failed(ChatErrorType.TIMEOUT))
         } catch (e: CancellationException) {
             throw e
-        } catch (e: Exception) {
-            Log.e(TAG, "Streaming request failed (${e.javaClass.simpleName}).", e)
-            val errorType = classifyError(e)
-            val safeDetail = sanitizeTechnicalDetail(e.localizedMessage)
+        } catch (t: Throwable) {
+            Log.e(TAG, "Streaming request failed (${t.javaClass.simpleName}).", t)
+            val errorType = classifyError(t)
+            val safeDetail = sanitizeTechnicalDetail(t.localizedMessage)
             emit(StreamChunk.Failed(errorType, safeDetail))
         }
     }
@@ -185,7 +198,6 @@ class GeminiAiDataSource(private val context: Context) {
             .filter { it.content.isNotBlank() }
             .takeLast(MAX_HISTORY_TURNS)
 
-        // Ensure history alternates and starts with a user turn as expected by Gemini chat API
         val normalized = mutableListOf<ChatMessage>()
         for (msg in validMessages) {
             if (normalized.isEmpty() && msg.role != MessageRole.USER) continue
@@ -195,7 +207,6 @@ class GeminiAiDataSource(private val context: Context) {
                 normalized.add(msg)
             }
         }
-        // Trailing user message belongs in sendMessageStream(userPrompt)
         if (normalized.isNotEmpty() && normalized.last().role == MessageRole.USER) {
             normalized.removeAt(normalized.lastIndex)
         }
@@ -221,9 +232,10 @@ class GeminiAiDataSource(private val context: Context) {
         return false
     }
 
-    private fun classifyError(e: Exception): ChatErrorType {
+    private fun classifyError(e: Throwable): ChatErrorType {
         val msg = e.message.orEmpty().lowercase()
         return when {
+            "firebaseapp is not initialized" in msg || "google-services" in msg -> ChatErrorType.FIREBASE_NOT_CONFIGURED
             e is UnknownHostException || e is IOException || !isNetworkAvailable() -> ChatErrorType.OFFLINE
             e is RequestTimeoutException || "timeout" in msg || "deadline exceeded" in msg -> ChatErrorType.TIMEOUT
             e is QuotaExceededException || "429" in msg || "quota" in msg || "rate limit" in msg || "resource_exhausted" in msg -> ChatErrorType.RATE_LIMIT
@@ -242,10 +254,14 @@ class GeminiAiDataSource(private val context: Context) {
     }
 
     private fun isNetworkAvailable(): Boolean {
-        val manager = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
-            ?: return true
-        val network = manager.activeNetwork ?: return false
-        val capabilities = manager.getNetworkCapabilities(network) ?: return false
-        return capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+        return try {
+            val manager = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
+                ?: return true
+            val network = manager.activeNetwork ?: return false
+            val capabilities = manager.getNetworkCapabilities(network) ?: return false
+            capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+        } catch (_: Throwable) {
+            true
+        }
     }
 }

@@ -111,6 +111,7 @@
     <string name="error_timeout">انتهت مهلة الطلب. يُرجى إعادة المحاولة بعد لحظات.</string>
     <string name="error_rate_limit">تم بلوغ حد الطلبات مؤقتاً. انتظر قليلاً ثم أعد المحاولة.</string>
     <string name="error_app_check">فشل التحقق الأمني (App Check). تأكّد من إعداد التطبيق بشكل صحيح.</string>
+    <string name="error_firebase_missing">خدمة الذكاء الاصطناعي غير مهيأة في هذه النسخة. أضف ملف google-services.json ثم أعد البناء.</string>
     <string name="error_invalid_request">تعذّر معالجة الطلب. جرّب إعادة صياغة رسالتك.</string>
     <string name="error_server">خدمة Gemini غير متاحة مؤقتاً. يُرجى إعادة المحاولة.</string>
     <string name="error_empty_response">تم استلام رد فارغ. يُرجى إعادة المحاولة.</string>

@@ -157,7 +157,7 @@ fun ChatScreen(
     LaunchedEffect(isStreamingActive) {
         if (isStreamingActive) {
             while (true) {
-                kotlinx.coroutines.delay(140)
+                kotlinx.coroutines.delay(200)
                 val total = listState.layoutInfo.totalItemsCount
                 if (!showScrollToBottom && total > 0) {
                     listState.scrollToItem(total - 1)
@@ -224,20 +224,7 @@ fun ChatScreen(
                 Box(
                     modifier = Modifier
                         .weight(1f)
-                        .fillMaxWidth()
-                        .drawBehind {
-                            if (displayMessages.isEmpty()) {
-                                drawCircle(
-                                    brush = Brush.radialGradient(
-                                        colors = listOf(sifoColors.ambientGlow, Color.Transparent),
-                                        center = Offset(size.width / 2f, size.height * 0.28f),
-                                        radius = size.minDimension * 0.72f,
-                                    ),
-                                    radius = size.minDimension * 0.72f,
-                                    center = Offset(size.width / 2f, size.height * 0.28f),
-                                )
-                            }
-                        },
+                        .fillMaxWidth(),
                 ) {
                     if (displayMessages.isEmpty()) {
                         EmptyChatWelcome(

@@ -111,6 +111,7 @@
     <string name="error_timeout">The request timed out. Please retry in a moment.</string>
     <string name="error_rate_limit">Rate limit reached. Please wait briefly before retrying.</string>
     <string name="error_app_check">Security verification (App Check) failed. Ensure the app is properly configured.</string>
+    <string name="error_firebase_missing">AI backend is not configured in this APK. Add app/google-services.json and rebuild, or run in AI Studio.</string>
     <string name="error_invalid_request">The request could not be processed. Try rephrasing your message.</string>
     <string name="error_server">Gemini service is temporarily unavailable. Please retry.</string>
     <string name="error_empty_response">Received an empty response. Please retry.</string>

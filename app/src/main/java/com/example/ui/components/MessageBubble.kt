@@ -349,6 +349,7 @@ private fun ErrorNoticeRow(
         ChatErrorType.TIMEOUT -> R.string.error_timeout
         ChatErrorType.RATE_LIMIT -> R.string.error_rate_limit
         ChatErrorType.APP_CHECK -> R.string.error_app_check
+        ChatErrorType.FIREBASE_NOT_CONFIGURED -> R.string.error_firebase_missing
         ChatErrorType.INVALID_REQUEST -> R.string.error_invalid_request
         ChatErrorType.SERVER -> R.string.error_server
         ChatErrorType.EMPTY_RESPONSE -> R.string.error_empty_response

@@ -1,9 +1,5 @@
 package com.example.ui.components
 
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -31,7 +27,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -41,7 +36,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.ui.theme.AmethystPrimary
-import com.example.ui.theme.DeepPurple
 import com.example.ui.theme.LocalSifoColors
 
 @Composable
@@ -73,8 +67,8 @@ fun ChatComposer(
                 ),
             shape = RoundedCornerShape(28.dp),
             color = sifoColors.composerBackground,
-            tonalElevation = 4.dp,
-            shadowElevation = 6.dp,
+            tonalElevation = 0.dp,
+            shadowElevation = 0.dp,
         ) {
             Row(
                 modifier = Modifier
@@ -118,68 +112,57 @@ fun ChatComposer(
                     )
                 }
 
-                AnimatedContent(
-                    targetState = isGenerating,
-                    transitionSpec = { scaleIn() togetherWith scaleOut() },
-                    label = "composer_action_button",
-                ) { generating ->
-                    if (generating) {
-                        IconButton(
-                            onClick = onStop,
-                            modifier = Modifier.testTag("stop_generation_button"),
+                if (isGenerating) {
+                    IconButton(
+                        onClick = onStop,
+                        modifier = Modifier.testTag("stop_generation_button"),
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(38.dp)
+                                .clip(CircleShape)
+                                .background(MaterialTheme.colorScheme.errorContainer)
+                                .border(
+                                    width = 1.dp,
+                                    color = MaterialTheme.colorScheme.error.copy(alpha = 0.6f),
+                                    shape = CircleShape,
+                                ),
+                            contentAlignment = Alignment.Center,
                         ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(38.dp)
-                                    .clip(CircleShape)
-                                    .background(MaterialTheme.colorScheme.errorContainer)
-                                    .border(
-                                        width = 1.dp,
-                                        color = MaterialTheme.colorScheme.error.copy(alpha = 0.6f),
-                                        shape = CircleShape,
-                                    ),
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Rounded.Stop,
-                                    contentDescription = stringResource(R.string.action_stop),
-                                    tint = MaterialTheme.colorScheme.error,
-                                    modifier = Modifier.size(20.dp),
-                                )
-                            }
+                            Icon(
+                                imageVector = Icons.Rounded.Stop,
+                                contentDescription = stringResource(R.string.action_stop),
+                                tint = MaterialTheme.colorScheme.error,
+                                modifier = Modifier.size(20.dp),
+                            )
                         }
-                    } else {
-                        IconButton(
-                            onClick = onSend,
-                            enabled = canSend,
-                            modifier = Modifier.testTag("send_message_button"),
+                    }
+                } else {
+                    IconButton(
+                        onClick = onSend,
+                        enabled = canSend,
+                        modifier = Modifier.testTag("send_message_button"),
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(38.dp)
+                                .clip(CircleShape)
+                                .background(
+                                    if (canSend) AmethystPrimary
+                                    else MaterialTheme.colorScheme.surfaceContainerHighest
+                                ),
+                            contentAlignment = Alignment.Center,
                         ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(38.dp)
-                                    .clip(CircleShape)
-                                    .background(
-                                        if (canSend) {
-                                            Brush.linearGradient(
-                                                colors = listOf(DeepPurple, AmethystPrimary)
-                                            )
-                                        } else {
-                                            SolidColor(MaterialTheme.colorScheme.surfaceContainerHighest)
-                                        }
-                                    ),
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Rounded.ArrowUpward,
-                                    contentDescription = stringResource(R.string.action_send),
-                                    tint = if (canSend) {
-                                        MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.96f)
-                                    } else {
-                                        MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
-                                    },
-                                    modifier = Modifier.size(20.dp),
-                                )
-                            }
+                            Icon(
+                                imageVector = Icons.Rounded.ArrowUpward,
+                                contentDescription = stringResource(R.string.action_send),
+                                tint = if (canSend) {
+                                    MaterialTheme.colorScheme.onPrimary
+                                } else {
+                                    MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
+                                },
+                                modifier = Modifier.size(20.dp),
+                            )
                         }
                     }
                 }

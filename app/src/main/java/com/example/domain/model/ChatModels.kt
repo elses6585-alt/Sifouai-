@@ -39,6 +39,7 @@ enum class ChatErrorType {
     TIMEOUT,
     RATE_LIMIT,
     APP_CHECK,
+    FIREBASE_NOT_CONFIGURED,
     INVALID_REQUEST,
     SERVER,
     EMPTY_RESPONSE,

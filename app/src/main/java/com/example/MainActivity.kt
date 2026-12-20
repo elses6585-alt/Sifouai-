@@ -4,8 +4,6 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -143,8 +141,8 @@ private fun SifoAppNavHost(appContainer: com.example.di.AppContainer) {
     NavHost(
         navController = navController,
         startDestination = ROUTE_CHAT,
-        enterTransition = { fadeIn() },
-        exitTransition = { fadeOut() },
+        enterTransition = { androidx.compose.animation.EnterTransition.None },
+        exitTransition = { androidx.compose.animation.ExitTransition.None },
     ) {
         composable(ROUTE_CHAT) {
             val uiState by chatViewModel.uiState.collectAsStateWithLifecycle()

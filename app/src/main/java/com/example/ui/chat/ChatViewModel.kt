@@ -334,6 +334,20 @@ class ChatViewModel(
             }
         } catch (e: CancellationException) {
             throw e
+        } catch (t: Throwable) {
+            val errorMessage = placeholder.copy(
+                content = buffer.toString(),
+                status = MessageStatus.ERROR,
+                errorType = com.example.domain.model.ChatErrorType.UNKNOWN,
+                errorDetail = t.localizedMessage?.take(160),
+                modelId = resolvedModelId,
+            )
+            manageConversations.saveMessage(errorMessage)
+            manageConversations.touchConversation(conversationId, resolvedModelId)
+            finalized = true
+            _uiState.update {
+                it.copy(isGenerating = false, streamingMessage = null)
+            }
         } finally {
             if (!finalized) {
                 activeGenerationJob = null
