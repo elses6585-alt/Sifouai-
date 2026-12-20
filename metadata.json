@@ -1,0 +1,6 @@
+{
+  "name": "sifo AI",
+  "description": "A Gemini-powered Android AI assistant with streaming chat, Markdown and code blocks, local history, and full English and Arabic RTL support.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

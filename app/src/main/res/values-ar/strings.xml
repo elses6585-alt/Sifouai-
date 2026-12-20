@@ -1,0 +1,118 @@
+<resources>
+    <string name="app_name">sifo AI</string>
+
+    <!-- Navigation & Actions -->
+    <string name="action_new_chat">محادثة جديدة</string>
+    <string name="action_open_menu">فتح القائمة الجانبية</string>
+    <string name="action_back">رجوع</string>
+    <string name="action_history">السجل</string>
+    <string name="action_settings">الإعدادات</string>
+    <string name="action_send">إرسال الرسالة</string>
+    <string name="action_stop">إيقاف التوليد</string>
+    <string name="action_copy">نسخ</string>
+    <string name="action_copied">تم النسخ إلى الحافظة</string>
+    <string name="action_copy_code">نسخ الكود</string>
+    <string name="action_regenerate">إعادة التوليد</string>
+    <string name="action_retry">إعادة المحاولة</string>
+    <string name="action_rename">إعادة التسمية</string>
+    <string name="action_delete">حذف</string>
+    <string name="action_cancel">إلغاء</string>
+    <string name="action_save">حفظ</string>
+    <string name="action_clear">مسح الكل</string>
+    <string name="action_search">بحث</string>
+    <string name="action_close_search">مسح البحث</string>
+
+    <!-- Chat Screen -->
+    <string name="chat_input_placeholder">اسأل sifo AI أي شيء…</string>
+    <string name="chat_empty_title">كيف يمكنني مساعدتك اليوم؟</string>
+    <string name="chat_empty_subtitle">مدعوم بأمان عبر Gemini • ردود فورية تدعم Markdown والأكواد</string>
+    <string name="chat_thinking">جارٍ التفكير…</string>
+    <string name="chat_generating">جارٍ التوليد…</string>
+    <string name="chat_stopped_label">تم الإيقاف</string>
+    <string name="chat_you_label">أنت</string>
+    <string name="chat_assistant_label">sifo AI</string>
+    <string name="chat_ai_disclaimer">قد يخطئ sifo AI أحياناً. تحقّق من المعلومات المهمة.</string>
+    <string name="chat_default_title">محادثة جديدة</string>
+    <string name="chat_scroll_bottom">الانتقال إلى آخر رسالة</string>
+
+    <!-- Suggestion Chips -->
+    <string name="suggestion_1_title">اشرح مفهوماً</string>
+    <string name="suggestion_1_prompt">اشرح Kotlin Coroutines و Flow ببساطة مع مثال كود قصير.</string>
+    <string name="suggestion_2_title">اكتب كوداً</string>
+    <string name="suggestion_2_prompt">اكتب مكون بطاقة Jetpack Compose أنيق بتصميم Material 3 ويدعم الوضع الداكن.</string>
+    <string name="suggestion_3_title">صِغ رسالة</string>
+    <string name="suggestion_3_prompt">اكتب بريداً إلكترونياً موجزاً واحترافياً لطلب تحديث حول الجدول الزمني للمشروع.</string>
+    <string name="suggestion_4_title">خطّط وأبدع</string>
+    <string name="suggestion_4_prompt">أعطني 5 نصائح عملية لتطوير مهارات الكتابة التقنية بالعربية والإنجليزية بسرعة.</string>
+
+    <!-- Drawer & History -->
+    <string name="drawer_recent_chats">المحادثات الأخيرة</string>
+    <string name="drawer_no_chats">لا توجد محادثات بعد</string>
+    <string name="drawer_view_all_history">عرض كل السجل</string>
+    <string name="history_title">سجل المحادثات</string>
+    <string name="history_search_hint">ابحث في المحادثات…</string>
+    <string name="history_empty_title">سجلك فارغ</string>
+    <string name="history_empty_subtitle">ابدأ محادثة مع sifo AI وستظهر هنا محفوظة محلياً على جهازك.</string>
+    <string name="history_no_results">لا توجد محادثات مطابقة</string>
+    <string name="history_message_count_one">%1$d رسالة</string>
+    <string name="history_message_count_other">%1$d رسائل</string>
+    <string name="history_group_today">اليوم</string>
+    <string name="history_group_yesterday">أمس</string>
+    <string name="history_group_previous">سابقاً</string>
+    <string name="history_more_options">خيارات المحادثة</string>
+
+    <!-- Dialogs -->
+    <string name="dialog_rename_title">إعادة تسمية المحادثة</string>
+    <string name="dialog_rename_hint">عنوان المحادثة</string>
+    <string name="dialog_delete_title">حذف المحادثة؟</string>
+    <string name="dialog_delete_message">سيتم حذف هذه المحادثة وجميع رسائلها نهائياً من هذا الجهاز.</string>
+    <string name="dialog_clear_history_title">مسح كل سجل المحادثات؟</string>
+    <string name="dialog_clear_history_message">سيتم حذف جميع المحادثات المحفوظة (%1$d) نهائياً من التخزين المحلي.</string>
+
+    <!-- Settings -->
+    <string name="settings_title">الإعدادات</string>
+    <string name="settings_section_ai">محرك الذكاء الاصطناعي</string>
+    <string name="settings_model_title">نموذج Gemini</string>
+    <string name="settings_model_hydrogen_name">Gemini 4 Hydrogen</string>
+    <string name="settings_model_hydrogen_desc">توازن ممتاز بين الذكاء والسرعة (موصى به)</string>
+    <string name="settings_model_flash_name">Gemini 3.8 Flash</string>
+    <string name="settings_model_flash_desc">تفكير متعدد الاستخدامات للبرمجة والتحليل والكتابة</string>
+    <string name="settings_model_lite_name">Gemini 3.5 Flash-Lite</string>
+    <string name="settings_model_lite_desc">استجابة فائقة السرعة للأسئلة والملخصات السريعة</string>
+    <string name="settings_model_badge_default">افتراضي</string>
+    <string name="settings_model_badge_fast">الأسرع</string>
+
+    <string name="settings_section_appearance">المظهر واللغة</string>
+    <string name="settings_theme_title">السمة</string>
+    <string name="settings_theme_dark">داكن</string>
+    <string name="settings_theme_light">فاتح</string>
+    <string name="settings_theme_system">النظام</string>
+    <string name="settings_language_title">اللغة</string>
+    <string name="settings_language_system">لغة النظام</string>
+    <string name="settings_language_en">English</string>
+    <string name="settings_language_ar">العربية</string>
+
+    <string name="settings_section_instructions">سلوك المساعد</string>
+    <string name="settings_system_prompt_title">تعليمات مخصصة</string>
+    <string name="settings_system_prompt_desc">وجّه أسلوب sifo AI وطريقة تنسيقه للإجابات</string>
+    <string name="settings_system_prompt_hint">مثال: اجعل الشرح موجزاً وفضّل أمثلة لغة Kotlin.</string>
+
+    <string name="settings_section_data">الخصوصية والبيانات</string>
+    <string name="settings_clear_history_title">مسح سجل المحادثات</string>
+    <string name="settings_clear_history_desc">حذف جميع المحادثات المحفوظة على هذا الجهاز</string>
+    <string name="settings_history_cleared">تم مسح سجل المحادثات</string>
+    <string name="settings_security_title">محمي عبر Firebase AI Logic</string>
+    <string name="settings_security_desc">يتم التحقق من طلبات Gemini عبر App Check. لا يُخزَّن أي مفتاح API داخل التطبيق وتبقى المحادثات محلياً على جهازك.</string>
+    <string name="settings_about_title">sifo AI</string>
+    <string name="settings_about_version">الإصدار %1$s</string>
+
+    <!-- Errors -->
+    <string name="error_offline">لا يوجد اتصال بالإنترنت. تحقّق من الشبكة ثم أعد المحاولة.</string>
+    <string name="error_timeout">انتهت مهلة الطلب. يُرجى إعادة المحاولة بعد لحظات.</string>
+    <string name="error_rate_limit">تم بلوغ حد الطلبات مؤقتاً. انتظر قليلاً ثم أعد المحاولة.</string>
+    <string name="error_app_check">فشل التحقق الأمني (App Check). تأكّد من إعداد التطبيق بشكل صحيح.</string>
+    <string name="error_invalid_request">تعذّر معالجة الطلب. جرّب إعادة صياغة رسالتك.</string>
+    <string name="error_server">خدمة Gemini غير متاحة مؤقتاً. يُرجى إعادة المحاولة.</string>
+    <string name="error_empty_response">تم استلام رد فارغ. يُرجى إعادة المحاولة.</string>
+    <string name="error_unknown">حدث خطأ أثناء توليد الرد.</string>
+</resources>

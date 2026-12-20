@@ -1,0 +1,118 @@
+<resources>
+    <string name="app_name">sifo AI</string>
+
+    <!-- Navigation & Actions -->
+    <string name="action_new_chat">New chat</string>
+    <string name="action_open_menu">Open navigation menu</string>
+    <string name="action_back">Back</string>
+    <string name="action_history">History</string>
+    <string name="action_settings">Settings</string>
+    <string name="action_send">Send message</string>
+    <string name="action_stop">Stop generating</string>
+    <string name="action_copy">Copy</string>
+    <string name="action_copied">Copied to clipboard</string>
+    <string name="action_copy_code">Copy code</string>
+    <string name="action_regenerate">Regenerate</string>
+    <string name="action_retry">Retry</string>
+    <string name="action_rename">Rename</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_save">Save</string>
+    <string name="action_clear">Clear all</string>
+    <string name="action_search">Search</string>
+    <string name="action_close_search">Clear search</string>
+
+    <!-- Chat Screen -->
+    <string name="chat_input_placeholder">Ask sifo AI anything…</string>
+    <string name="chat_empty_title">How can I help you today?</string>
+    <string name="chat_empty_subtitle">Powered securely by Gemini • Streaming responses with Markdown &amp; code</string>
+    <string name="chat_thinking">Thinking…</string>
+    <string name="chat_generating">Generating…</string>
+    <string name="chat_stopped_label">Stopped</string>
+    <string name="chat_you_label">You</string>
+    <string name="chat_assistant_label">sifo AI</string>
+    <string name="chat_ai_disclaimer">sifo AI can make mistakes. Verify important details.</string>
+    <string name="chat_default_title">New conversation</string>
+    <string name="chat_scroll_bottom">Scroll to latest message</string>
+
+    <!-- Suggestion Chips -->
+    <string name="suggestion_1_title">Explain a concept</string>
+    <string name="suggestion_1_prompt">Explain Kotlin Coroutines and Flow simply with a short code example.</string>
+    <string name="suggestion_2_title">Write code</string>
+    <string name="suggestion_2_prompt">Write a clean Jetpack Compose card component with Material 3 styling and dark mode support.</string>
+    <string name="suggestion_3_title">Draft a message</string>
+    <string name="suggestion_3_prompt">Draft a concise, professional email requesting a project timeline update.</string>
+    <string name="suggestion_4_title">Plan &amp; brainstorm</string>
+    <string name="suggestion_4_prompt">Give me 5 practical tips to learn Arabic and English technical writing faster.</string>
+
+    <!-- Drawer & History -->
+    <string name="drawer_recent_chats">Recent chats</string>
+    <string name="drawer_no_chats">No conversations yet</string>
+    <string name="drawer_view_all_history">View all history</string>
+    <string name="history_title">Chat history</string>
+    <string name="history_search_hint">Search conversations…</string>
+    <string name="history_empty_title">Your library is clear</string>
+    <string name="history_empty_subtitle">Start a conversation with sifo AI and it will appear here locally.</string>
+    <string name="history_no_results">No matching conversations</string>
+    <string name="history_message_count_one">%1$d message</string>
+    <string name="history_message_count_other">%1$d messages</string>
+    <string name="history_group_today">Today</string>
+    <string name="history_group_yesterday">Yesterday</string>
+    <string name="history_group_previous">Earlier</string>
+    <string name="history_more_options">Conversation options</string>
+
+    <!-- Dialogs -->
+    <string name="dialog_rename_title">Rename conversation</string>
+    <string name="dialog_rename_hint">Conversation title</string>
+    <string name="dialog_delete_title">Delete conversation?</string>
+    <string name="dialog_delete_message">This conversation and all its messages will be permanently removed from this device.</string>
+    <string name="dialog_clear_history_title">Clear all chat history?</string>
+    <string name="dialog_clear_history_message">All %1$d saved conversations will be permanently deleted from local storage.</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_section_ai">AI Engine</string>
+    <string name="settings_model_title">Gemini Model</string>
+    <string name="settings_model_hydrogen_name">Gemini 4 Hydrogen</string>
+    <string name="settings_model_hydrogen_desc">Balanced intelligence &amp; speed with low-latency thinking (Recommended)</string>
+    <string name="settings_model_flash_name">Gemini 3.8 Flash</string>
+    <string name="settings_model_flash_desc">Versatile reasoning for coding, analysis, and writing</string>
+    <string name="settings_model_lite_name">Gemini 3.5 Flash-Lite</string>
+    <string name="settings_model_lite_desc">Ultra-fast responses for quick answers and summaries</string>
+    <string name="settings_model_badge_default">Default</string>
+    <string name="settings_model_badge_fast">Fastest</string>
+
+    <string name="settings_section_appearance">Appearance &amp; Language</string>
+    <string name="settings_theme_title">Theme</string>
+    <string name="settings_theme_dark">Dark</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_theme_system">System</string>
+    <string name="settings_language_title">Language</string>
+    <string name="settings_language_system">System default</string>
+    <string name="settings_language_en">English</string>
+    <string name="settings_language_ar">العربية (Arabic)</string>
+
+    <string name="settings_section_instructions">Assistant Behavior</string>
+    <string name="settings_system_prompt_title">Custom instructions</string>
+    <string name="settings_system_prompt_desc">Guide how sifo AI formats answers and adjusts tone</string>
+    <string name="settings_system_prompt_hint">e.g. Keep explanations concise and prefer Kotlin examples.</string>
+
+    <string name="settings_section_data">Privacy &amp; Data</string>
+    <string name="settings_clear_history_title">Clear chat history</string>
+    <string name="settings_clear_history_desc">Remove all conversations saved on this device</string>
+    <string name="settings_history_cleared">Chat history cleared</string>
+    <string name="settings_security_title">Secured with Firebase AI Logic</string>
+    <string name="settings_security_desc">Gemini calls are attested with App Check. No API key is stored in the APK, and chats remain local on your device.</string>
+    <string name="settings_about_title">sifo AI</string>
+    <string name="settings_about_version">Version %1$s</string>
+
+    <!-- Errors -->
+    <string name="error_offline">No internet connection. Check your network and retry.</string>
+    <string name="error_timeout">The request timed out. Please retry in a moment.</string>
+    <string name="error_rate_limit">Rate limit reached. Please wait briefly before retrying.</string>
+    <string name="error_app_check">Security verification (App Check) failed. Ensure the app is properly configured.</string>
+    <string name="error_invalid_request">The request could not be processed. Try rephrasing your message.</string>
+    <string name="error_server">Gemini service is temporarily unavailable. Please retry.</string>
+    <string name="error_empty_response">Received an empty response. Please retry.</string>
+    <string name="error_unknown">Something went wrong while generating the response.</string>
+</resources>
