@@ -3,25 +3,18 @@ package com.example
 import android.app.Application
 import android.content.Context
 import android.util.Log
-import com.example.di.AppContainer
 
 private const val CRASH_PREFS = "sifo_diagnostics"
 private const val KEY_LAST_CRASH = "last_crash_summary"
 
 /**
- * Application class holding the shared dependency container.
- * Also stores a compact, privacy-safe technical summary (exception class, message, top frame)
- * if an uncaught exception occurs so startup issues can be diagnosed without ADB.
- * Never logs user messages or secrets.
+ * Lightweight Application class with a privacy-safe crash recorder.
+ * Never logs user messages or API keys.
  */
 class SifoApplication : Application() {
-    lateinit var container: AppContainer
-        private set
-
     override fun onCreate() {
         super.onCreate()
         installCrashRecorder()
-        container = AppContainer(this)
     }
 
     private fun installCrashRecorder() {
